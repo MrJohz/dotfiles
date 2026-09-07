@@ -80,6 +80,7 @@ function tools(): Mise {
     dotfiles: {
       "~/.config/jj/config.toml": "tools/jj/config.toml",
       "~/.config/helix": "tools/helix",
+      "~/.config/zellij/config.kdl": "tools/zellij/config.kdl",
       "~/.claude/CLAUDE.md": "claude/CLAUDE.md",
       "~/.config/mise/conf.d/tools.toml": "tools/mise-tools.toml",
     },

@@ -1,0 +1,18 @@
+// [An LLM generated the comments in this file.]
+
+// Catppuccin Latte, to match the light half of the terminal's
+// catppuccin-dynamic palette.  explicit_theme_hue pins the appearance so the
+// theme does not follow the host terminal into dark mode.
+theme "catppuccin-latte"
+explicit_theme_hue "light"
+
+// One status line instead of the tab bar plus the keybinding hint bar.
+default_layout "compact"
+
+// No tip of the day, no release notes on the first run of a new version.
+show_startup_tips false
+show_release_notes false
+
+// No frame highlight, resize help text or group shortcuts on mouse hover.
+mouse_hover_effects false
+mouse_hover_tips false
