@@ -143,6 +143,51 @@ function fonts(): Mise {
   };
 }
 
+// [An LLM generated the comments in the terminal() function below.]
+/**
+ * Catppuccin in Ptyxis, the default terminal.
+ *
+ * Helix is not here: its theme is one line in tools/helix/config.toml, because
+ * catppuccin_latte ships in the Helix runtime and needs no file of its own.
+ * Ptyxis needs both files below, because Ptyxis bundles no dynamic Catppuccin
+ * palette and because the palette and the choice of palette are read by
+ * different things: Ptyxis enumerates ~/.local/share/org.gnome.Ptyxis/palettes
+ * for palettes it could use, and gsettings decides which one it does use.
+ *
+ * Both are defaults rather than policy. Nothing here is locked, so the Ptyxis
+ * preferences dialogue can still choose something else; the per-user value it
+ * writes outranks the dconf file.
+ */
+function terminal(): Mise {
+  return {
+    dotfiles: {
+      "~/.local/share/org.gnome.Ptyxis/palettes/catppuccin-dynamic.palette":
+        "terminal/catppuccin-dynamic.palette",
+    },
+    bootstrap: {
+      // mise will not create a managed file's parent directory.
+      directories: {
+        "/etc/dconf/db/local.d": { mode: "0755", owner: "root", group: "root" },
+      },
+      files: {
+        "/etc/dconf/db/local.d/20-ptyxis-palette": {
+          source: "terminal/dconf-ptyxis-palette",
+          mode: "0644",
+          owner: "root",
+          group: "root",
+        },
+      },
+      hooks: {
+        // The binary database is compiled from the files above, so this
+        // cannot run before them. fonts() asks for the same rebuild and
+        // dedupeHooks collapses the pair, which is what lets this function
+        // state its own requirement rather than rely on fonts() being present.
+        final: { run: ["sudo dconf update"] },
+      },
+    },
+  };
+}
+
 /**
  * Backups to a Hetzner storage box.
  *
@@ -354,10 +399,30 @@ async function remoteDesktopServer(config: Config): Promise<Mise> {
   };
 }
 
+/**
+ * Drop repeated commands from each hook, keeping the first of each.
+ *
+ * deepMerge concatenates arrays, so two functions that both need the same
+ * convergence step — `sudo dconf update`, for one — contribute it twice. Every
+ * hook command here is idempotent, so a repeat is noise rather than a fault,
+ * but each function has to keep asking for what it needs: it cannot know that
+ * another function is present to ask on its behalf.
+ *
+ * [An LLM generated this comment.]
+ */
+function dedupeHooks(mise: Mise): Mise {
+  for (const hook of Object.values(mise.bootstrap?.hooks ?? {})) {
+    if (typeof hook === "object" && Array.isArray(hook.run)) {
+      hook.run = [...new Set(hook.run)];
+    }
+  }
+  return mise;
+}
+
 async function main() {
   const config = await loadConfig("./setup.toml");
   const file = toml.stringify(
-    deepMerge(
+    dedupeHooks(deepMerge(
       hostname(config),
       environment(),
       fish(),
@@ -365,9 +430,10 @@ async function main() {
       ssh(),
       tools(),
       fonts(),
+      terminal(),
       backup(config),
       await remoteDesktopServer(config),
-    ),
+    )),
   );
 
   await Deno.writeTextFile("./mise.bootstrap.toml", file);
