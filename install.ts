@@ -87,6 +87,62 @@ function tools(): Mise {
   };
 }
 
+// [An LLM generated the comments in the fonts() function below.]
+/**
+ * Maple Mono NF, installed for the user and made the default monospace font.
+ *
+ * The .ttf files are checked in rather than fetched: this build is a browser
+ * patch of upstream Maple Mono, recorded by config.json and
+ * patch-in-browser.json alongside them, and no release URL reproduces it.
+ * Those two files are excluded from the symlink so only fonts and the licence
+ * reach the font directory.
+ *
+ * Two settings, not one, because there are two independent lookups and neither
+ * feeds the other: GNOME's monospace-font-name, read only by applications that
+ * ask for it by name, and fontconfig's generic `monospace` family, which is
+ * what everything else resolves. Each file says which applications it covers.
+ */
+function fonts(): Mise {
+  return {
+    dotfiles: {
+      "~/.local/share/fonts/MapleMono-NF": {
+        source: "fonts/MapleMono-NF",
+        mode: "symlink-each",
+        exclude: ["*.json"],
+      },
+      "~/.config/fontconfig/conf.d/99-maple-mono.conf":
+        "fonts/fontconfig-monospace.conf",
+    },
+    bootstrap: {
+      // mise will not create a managed file's parent directory.
+      directories: {
+        "/etc/dconf/db/local.d": { mode: "0755", owner: "root", group: "root" },
+      },
+      files: {
+        "/etc/dconf/db/local.d/10-monospace-font": {
+          source: "fonts/dconf-monospace-font",
+          mode: "0644",
+          owner: "root",
+          group: "root",
+        },
+      },
+      hooks: {
+        // Both are derived state that mise has no declarative form for, and
+        // both need their inputs on disk first: the font cache is built from
+        // the dotfiles phase's symlinks, and the dconf binary database is
+        // compiled from the file above. fontconfig needs no such step — it
+        // re-reads its configuration on every application start.
+        final: {
+          run: [
+            "fc-cache --force ~/.local/share/fonts",
+            "sudo dconf update",
+          ],
+        },
+      },
+    },
+  };
+}
+
 /**
  * Backups to a Hetzner storage box.
  *
@@ -308,6 +364,7 @@ async function main() {
       git(config),
       ssh(),
       tools(),
+      fonts(),
       backup(config),
       await remoteDesktopServer(config),
     ),
