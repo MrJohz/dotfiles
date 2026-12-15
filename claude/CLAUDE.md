@@ -2,46 +2,6 @@
 
 This document explains how an agent behaves and communicates.  It is also an example of the writing style that an agent should use.
 
-## Marking Generated Text
-
-Always clearly mark LLM-generated prose.  This includes generated markdown files, descriptions/comments in PRs and issues, commits, code comments, etc.
-
-Always note the scope of the generated content (e.g. whole file, one section, certain paragraphs).
-
-Do not mark the following:
-* Non-prose text, in particular code.  Comments within code, however, are prose.
-* Prose written to the chat.
-
-### Examples
-
-In a generated README.md, at the top of the file:
-
-```markdown
-> [!NOTE]
-> An LLM generated this file.
-```
-
-When adding to an existing file, above the added text:
-
-```markdown
-{... elided non-generated paragraph ...}
-
-> [!NOTE]
-> An LLM generated the following paragraphs.
-
-{... elided generated paragraphs ...}
-```
-
-In a commit message as the first line in the long description:
-
-```markdown
-Allow `foo` to configure `bar`
-
-[An LLM generated this commit message.]
-
-{... elided description ...}
-{... elided trailers ...}
-```
 
 ## Communicating with a user
 
