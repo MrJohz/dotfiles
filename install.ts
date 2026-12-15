@@ -80,9 +80,11 @@ function tools(): Mise {
     dotfiles: {
       "~/.config/jj/config.toml": "tools/jj/config.toml",
       "~/.config/helix": "tools/helix",
+      "~/.var/app/app.liten.Gram/config/gram": "tools/gram",
       "~/.config/zellij/config.kdl": "tools/zellij/config.kdl",
       "~/.claude/CLAUDE.md": "claude/CLAUDE.md",
       "~/.config/mise/conf.d/tools.toml": "tools/mise-tools.toml",
+      "~/.config/fish/conf.d/zoxide.fish": "tools/zoxide/config.fish",
     },
   };
 }
@@ -250,8 +252,7 @@ function backup(config: Config): Mise {
             "restic-backup-timer": {
               description: `regular restic backup timer`,
               unit: "restic-backup",
-              on_boot_sec: "5min",
-              on_unit_active_sec: "2h",
+              on_calendar: "0/2:00",
               persistent: true, // for laptops/devices that may not always be running
             },
           },
